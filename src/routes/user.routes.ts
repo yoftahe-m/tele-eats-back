@@ -8,10 +8,10 @@ import {
   refreshToken,
   registerUser,
   changeProfilePic,
-} from "@/controllers/user.controller";
-import authorizer from "@/middlewares/authorizer";
-import handleValidation from "@/validators/handleValidation";
-import { validateChangeName, validateRefreshToken } from "@/validators/user";
+} from "../controllers/user.controller";
+import authorizer from "../middlewares/authorizer";
+import handleValidation from "../validators/handleValidation";
+import { validateChangeName, validateRefreshToken } from "../validators/user";
 
 const storage = multer.memoryStorage();
 

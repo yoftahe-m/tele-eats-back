@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import supabase, { supabaseAdmin } from '@/config/supabase';
+import supabase, { supabaseAdmin } from '../config/supabase';
 
 const uploadImage = async (file: Express.Multer.File, userId: string, bucket: string) => {
   await supabase.storage.from(bucket).remove([userId]);

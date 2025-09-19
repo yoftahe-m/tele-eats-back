@@ -6,7 +6,7 @@ import {
   fetchToken,
   updateName,
   updateProfilePic,
-} from "@/services/user.service";
+} from "../services/user.service";
 
 // Register User
 export const registerUser = async (req: Request, res: Response) => {

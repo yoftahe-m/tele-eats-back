@@ -15,8 +15,8 @@ import {
   editMenu,
   deleteMenu,
   searchMenus,
-} from '@/controllers/restaurant.controller';
-import authorizer from '@/middlewares/authorizer';
+} from '../controllers/restaurant.controller';
+import authorizer from '../middlewares/authorizer';
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });

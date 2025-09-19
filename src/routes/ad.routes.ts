@@ -1,10 +1,10 @@
 import multer from "multer";
 import { Router } from "express";
 
-import authorizer from "@/middlewares/authorizer";
-import { postAd, getAds, getHomeAds } from "@/controllers/ad.controller";
-import handleValidation from "@/validators/handleValidation";
-import { validatePostAd } from "@/validators/ad";
+import authorizer from "../middlewares/authorizer";
+import { postAd, getAds, getHomeAds } from "../controllers/ad.controller";
+import handleValidation from "../validators/handleValidation";
+import { validatePostAd } from "../validators/ad";
 
 const storage = multer.memoryStorage();
 

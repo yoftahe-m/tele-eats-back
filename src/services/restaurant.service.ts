@@ -1,4 +1,4 @@
-import supabase from '@/config/supabase';
+import supabase from '../config/supabase';
 
 const uploadImagesToSupabase = async (files: Express.Multer.File[], id: string, bucket: string) => {
   const uploadedImages: string[] = [];

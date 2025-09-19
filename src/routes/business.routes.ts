@@ -17,9 +17,9 @@ import {
   reviewedBusinesses,
   reviewBusiness,
   myBusiness,
-} from "@/controllers/business.controller";
+} from "../controllers/business.controller";
 import multer from "multer";
-import authorizer from "@/middlewares/authorizer";
+import authorizer from "../middlewares/authorizer";
 import {
   validateBookmarkedBusinesses,
   validateFavoriteBusinesses,
@@ -27,8 +27,8 @@ import {
   validateRegisterBusiness,
   validateReviewedBusinesses,
   validateSearchBusiness,
-} from "@/validators/business";
-import handleValidation from "@/validators/handleValidation";
+} from "../validators/business";
+import handleValidation from "../validators/handleValidation";
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });

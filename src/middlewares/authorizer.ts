@@ -1,4 +1,4 @@
-import supabase from "@/config/supabase";
+import supabase from "../config/supabase";
 import { error } from "console";
 import { NextFunction, Request, Response } from "express";
 

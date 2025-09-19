@@ -13,7 +13,7 @@ import {
   updateMenu,
   removeMenu,
   filterMenus,
-} from '@/services/restaurant.service';
+} from '../services/restaurant.service';
 
 export const getRestaurant = async (req: any, res: Response) => {
   const { id } = req.params;

@@ -17,7 +17,7 @@ import {
   rateBusiness,
   ratedBusinesses,
   mineBusiness,
-} from "@/services/business.service";
+} from "../services/business.service";
 
 export const registerBusiness = async (req: any, res: Response) => {
   const { id: userId } = req.user;

@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 
-import supabase from "@/config/supabase";
+import supabase from "../config/supabase";
 
 const uploadImage = async (
   file: Express.Multer.File,

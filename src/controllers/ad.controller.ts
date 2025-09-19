@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { fetchAds, createAd, fetchHomeAds } from "@/services/ad.service";
+import { fetchAds, createAd, fetchHomeAds } from "../services/ad.service";
 
 export const postAd = async (req: any, res: Response) => {
   const { id } = req.user;

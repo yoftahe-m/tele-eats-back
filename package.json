@@ -1,8 +1,9 @@
 {
   "name": "find-back",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
+    "start": "node dist/app.js",
     "build": "npm install && npx tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "npx nodemon"
