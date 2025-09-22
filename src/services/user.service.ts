@@ -37,9 +37,8 @@ export const register = async (email: string, password: string, full_name: strin
     user: {
       id: data.user!.id,
       email: data.user!.email,
-      phone: data.user!.phone,
       fullName: data.user!.user_metadata.full_name,
-      profilePic: data.user!.user_metadata.profile_pic || null,
+      profilePic: null,
       created_at: data.user!.created_at,
     },
     accessToken: data.session?.access_token,
@@ -56,14 +55,15 @@ export const login = async (email: string, password: string) => {
 
   if (error) throw error;
 
+  const { data: user, error: userError } = await supabase.from('users').select('*').eq('email', email).single();
+
   return {
     user: {
-      id: data.user.id,
-      email: data.user.email,
-      phone: data.user.phone,
-      fullName: data.user.user_metadata.full_name,
-      profilePic: data.user.user_metadata.profile_pic || null,
-      created_at: data.user.created_at,
+      id: user.id,
+      email: user.email,
+      fullName: user.full_name,
+      profilePic: user.picture || null,
+      created_at: user.created_at,
     },
     accessToken: data.session?.access_token,
     refreshToken: data.session?.refresh_token,
@@ -94,41 +94,37 @@ export const fetchToken = async (refreshToken: string) => {
 };
 
 // update username
-export const updateName = async (userId: string, full_name: string) => {
-  const { data, error } = await supabaseAdmin.auth.admin.updateUserById(userId, {
-    user_metadata: { full_name },
-  });
+export const updateName = async (id: string, full_name: string) => {
+  const { data, error } = await supabase.from('users').update({ full_name }).eq('id', id).select().single();
 
   if (error) throw error;
 
   return {
     user: {
-      id: data.user.id,
-      email: data.user.email,
-      phone: data.user.phone,
-      fullName: data.user.user_metadata.full_name,
-      profilePic: data.user.user_metadata.profile_pic || null,
-      created_at: data.user.created_at,
+      id,
+      email: data.email,
+      fullName: full_name,
+      profilePic: data.picture,
+      created_at: data.created_at,
     },
   };
 };
 
 // update profile pic
-export const updateProfilePic = async (userId: string, file: Express.Multer.File) => {
-  const profile_pic = await uploadImage(file, userId, 'profile-pics');
+export const updateProfilePic = async (id: string, file: Express.Multer.File) => {
+  const picture = await uploadImage(file, id, 'profile-pics');
 
-  const { data, error } = await supabaseAdmin.auth.admin.updateUserById(userId, { user_metadata: { profile_pic } });
+  const { data, error } = await supabase.from('users').update({ picture }).eq('id', id).select().single();
 
   if (error) throw error;
 
   return {
     user: {
-      id: data.user.id,
-      email: data.user.email,
-      phone: data.user.phone,
-      fullName: data.user.user_metadata.full_name,
-      profilePic: data.user.user_metadata.profile_pic,
-      created_at: data.user.created_at,
+      id,
+      email: data.email,
+      fullName: data.full_name,
+      profilePic: picture,
+      created_at: data.created_at,
     },
   };
 };

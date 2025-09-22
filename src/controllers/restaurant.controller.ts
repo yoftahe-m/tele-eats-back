@@ -13,6 +13,8 @@ import {
   updateMenu,
   removeMenu,
   filterMenus,
+  updateRestaurant,
+  savedMenus
 } from '../services/restaurant.service';
 
 export const getRestaurant = async (req: any, res: Response) => {
@@ -20,7 +22,7 @@ export const getRestaurant = async (req: any, res: Response) => {
   const { id: user_id } = req.user;
 
   try {
-    const response = await fetchRestaurant(id,user_id);
+    const response = await fetchRestaurant(id, user_id);
     res.status(201).json(response);
   } catch (error) {
     res.status(400).json({ message: (error as Error).message });
@@ -74,6 +76,29 @@ export const registerRestaurant = async (req: any, res: Response) => {
   }
 };
 
+export const editRestaurant = async (req: any, res: Response) => {
+  const { id: user_id } = req.user;
+  const { name, location, description, phone, coord,restaurantId, oldImages } = req.body;
+
+  try {
+    const response = await updateRestaurant(
+      user_id,
+      name,
+      location,
+      description,
+      phone,
+      JSON.parse(coord),
+      restaurantId,
+      oldImages,
+      req.files as Express.Multer.File[]
+    );
+
+    res.status(201).json(response);
+  } catch (error) {
+    res.status(400).json({ message: (error as Error).message });
+  }
+};
+
 export const mineRestaurants = async (req: any, res: Response) => {
   const { id: userId } = req.user;
   const { page, size } = req.query;
@@ -93,6 +118,19 @@ export const BookmarkedRestaurants = async (req: any, res: Response) => {
 
   try {
     const response = await savedRestaurants(Number(page), Number(size), userId);
+
+    res.status(201).json(response);
+  } catch (error) {
+    res.status(400).json({ message: (error as Error).message });
+  }
+};
+
+export const BookmarkedMenus = async (req: any, res: Response) => {
+  const { id: userId } = req.user;
+  const { page, size } = req.query;
+
+  try {
+    const response = await savedMenus(Number(page), Number(size), userId);
 
     res.status(201).json(response);
   } catch (error) {

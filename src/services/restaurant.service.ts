@@ -42,17 +42,13 @@ export const fetchRestaurant = async (id: string, user_id: string) => {
   };
 };
 
-export const fetchFeaturedRestaurants = async (
-  page: number,
-  size: number,
-  user_id: string
-) => {
+export const fetchFeaturedRestaurants = async (page: number, size: number, user_id: string) => {
   const pageSize = size || 10;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
   const { data, error, count } = await supabase
-    .from("restaurant_summary")
+    .from('restaurant_summary')
     .select(
       `
       *,
@@ -62,10 +58,10 @@ export const fetchFeaturedRestaurants = async (
       )
       `,
       {
-        count: "exact",
+        count: 'exact',
       }
     )
-    .order("featured", { ascending: false })
+    .order('featured', { ascending: false })
     .range(from, to);
 
   if (error) throw error;
@@ -76,16 +72,13 @@ export const fetchFeaturedRestaurants = async (
     restaurants: data?.map((restaurant) => ({
       ...restaurant,
       bookmarked:
-        restaurant.bookmarked_restaurants?.some(
-          (b: { user_id: string; menu_id: string | null }) =>
-            b.user_id === user_id && b.menu_id === null
-        ) || false,
+        restaurant.bookmarked_restaurants?.some((b: { user_id: string; menu_id: string | null }) => b.user_id === user_id && b.menu_id === null) ||
+        false,
     })),
     total: count,
     totalPages,
   };
 };
-
 
 export const filterRestaurants = async (value: string, page: number, size: number) => {
   const pageSize = size || 10;
@@ -99,6 +92,7 @@ export const filterRestaurants = async (value: string, page: number, size: numbe
     })
     .ilike('name', `%${value}%`)
     .range(from, to);
+  if (error) throw error;
   const totalPages = Math.ceil(count! / pageSize);
   return {
     restaurants: data,
@@ -118,6 +112,7 @@ export const filterMenus = async (value: string, page: number, size: number) => 
     })
     .ilike('name', `%${value}%`)
     .range(from, to);
+  if (error) throw error;
   const totalPages = Math.ceil(count! / pageSize);
   return {
     menus: data,
@@ -162,7 +157,38 @@ export const addRestaurant = async (
   return data;
 };
 
-export const fetchMineRestaurants = async (page: number, size: number, userId: string) => {
+export const updateRestaurant = async (
+  user_id: string,
+  name: string,
+  location: string,
+  description: string,
+  phone: string,
+  coordinate: { latitude: number; longitude: number },
+  id: string,
+  oldImages: string,
+  files?: Express.Multer.File[]
+) => {
+  let images: string[] = [];
+  if (files) images = await uploadImagesToSupabase(files, id, 'restaurant-images');
+
+  const { data, error } = await supabase
+    .from('restaurants')
+    .update({
+      name,
+      location,
+      description,
+      coordinate,
+      phone,
+      images: [...(oldImages?.length > 0 ? oldImages.split(',') : []), ...images],
+    })
+    .eq('id', id);
+
+  if (error) throw error;
+
+  return data;
+};
+
+export const fetchMineRestaurants = async (page: number, size: number, user_id: string) => {
   const pageSize = size || 10;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
@@ -172,13 +198,13 @@ export const fetchMineRestaurants = async (page: number, size: number, userId: s
     .select('*', {
       count: 'exact',
     })
-    .eq('user_id', userId)
+    .eq('user_id', user_id)
     .order('created_at')
     .range(from, to);
 
   if (error) throw error;
 
-  console.log(error);
+  console.log(data);
 
   const totalPages = Math.ceil(count! / pageSize);
 
@@ -196,6 +222,7 @@ export const savedRestaurants = async (page: number, size: number, userId: strin
       count: 'exact',
     })
     .eq('user_id', userId)
+    .is('menu_id', null)
     .order('created_at')
     .range(from, to);
 
@@ -204,6 +231,28 @@ export const savedRestaurants = async (page: number, size: number, userId: strin
   const totalPages = Math.ceil(count! / pageSize);
 
   return { restaurants: data.map((item) => item.restaurant), total: count, totalPages };
+};
+
+export const savedMenus = async (page: number, size: number, userId: string) => {
+  const pageSize = size || 10;
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, error, count } = await supabase
+    .from('bookmarked_restaurants')
+    .select('menu:menus_summary(*)', {
+      count: 'exact',
+    })
+    .eq('user_id', userId)
+    .not('menu_id', 'is', null)
+    .order('created_at')
+    .range(from, to);
+
+  if (error) throw error;
+
+  const totalPages = Math.ceil(count! / pageSize);
+
+  return { menus: data.map((item) => item.menu), total: count, totalPages };
 };
 
 export const saveRestaurant = async (user_id: string, restaurant_id: string, menu_id?: string) => {
